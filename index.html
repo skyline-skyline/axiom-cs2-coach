@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AXIOM — CS2 AI Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Mono:wght@300;400;500;600&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg-void:#06080c;--bg-deep:#0a0e17;--bg-panel:#0d1320;--bg-card:#111827;--bg-elevated:#162032;--border-dim:rgba(0,240,255,0.06);--border-glow:rgba(0,240,255,0.15);--border-active:rgba(0,240,255,0.35);--cyan:#00f0ff;--cyan-muted:#00a8b4;--magenta:#ff2d6a;--magenta-muted:#c41e52;--amber:#ffb800;--amber-muted:#b88400;--green:#00ff88;--green-muted:#00b85f;--purple:#a855f7;--steam:#1b2838;--steam-blue:#66c0f4;--text-primary:#e8edf5;--text-secondary:#8892a8;--text-dim:#4a5568;--font-display:'Orbitron',sans-serif;--font-heading:'Rajdhani',sans-serif;--font-mono:'IBM Plex Mono',monospace;--ease-out-expo:cubic-bezier(0.16,1,0.3,1);--ease-out-back:cubic-bezier(0.34,1.56,0.64,1)}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--cyan-muted) var(--bg-deep)}
+body{font-family:var(--font-heading);background:var(--bg-void);color:var(--text-primary);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg-deep)}::-webkit-scrollbar-thumb{background:var(--cyan-muted);border-radius:3px}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,240,255,0.008) 2px,rgba(0,240,255,0.008) 4px)}
+
+nav{position:fixed;top:0;left:0;right:0;height:64px;background:rgba(6,8,12,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border-glow);display:flex;align-items:center;justify-content:space-between;padding:0 40px;z-index:1000}
+.nav-logo{font-family:var(--font-display);font-size:18px;font-weight:800;letter-spacing:6px;color:var(--cyan);text-shadow:0 0 20px rgba(0,240,255,0.4)}
+.nav-game{font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--amber);padding:6px 14px;background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.2);border-radius:6px}
+.nav-status{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:10px;color:var(--green);letter-spacing:1px}
+.nav-status .pulse{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:80px 40px}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(255,184,0,0.04) 0%,transparent 70%),radial-gradient(ellipse 60% 40% at 20% 80%,rgba(255,45,106,0.03) 0%,transparent 60%)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,184,0,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,184,0,0.02) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 70% 60% at 50% 50%,black 20%,transparent 70%);animation:gs 20s linear infinite}
+@keyframes gs{0%{transform:translateY(0)}100%{transform:translateY(60px)}}
+.hero-content{position:relative;text-align:center;max-width:900px}
+.hero-cs2{font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:6px;color:var(--amber);margin-bottom:16px;opacity:0;animation:fsu .8s var(--ease-out-expo) .2s forwards}
+.hero h1{font-family:var(--font-display);font-size:clamp(38px,5.5vw,72px);font-weight:900;line-height:1.05;margin-bottom:12px;opacity:0;animation:fsu 1s var(--ease-out-expo) .4s forwards}
+.hero h1 .l1{display:block;color:var(--text-primary)}
+.hero h1 .l2{display:block;background:linear-gradient(135deg,var(--amber),var(--magenta));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-family:var(--font-mono);font-size:14px;color:var(--text-secondary);letter-spacing:1px;margin-bottom:40px;opacity:0;animation:fsu 1s var(--ease-out-expo) .6s forwards}
+.hero-sub strong{color:var(--amber);font-weight:600}
+@keyframes fsu{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+.hero-methods{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;opacity:0;animation:fsu 1s var(--ease-out-expo) .8s forwards}
+.method-card{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 32px;background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:12px;cursor:pointer;transition:all .4s var(--ease-out-expo);min-width:200px}
+.method-card:hover{border-color:var(--border-glow);transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.3)}
+.method-card .m-icon{font-size:32px}
+.method-card .m-title{font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:3px;color:var(--text-primary)}
+.method-card .m-sub{font-family:var(--font-mono);font-size:9px;color:var(--text-dim);letter-spacing:1px}
+
+/* SECTIONS */
+section{padding:80px 40px;position:relative}
+.section-header{text-align:center;margin-bottom:50px}
+.section-tag{font-family:var(--font-mono);font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--cyan);margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:12px}
+.section-tag::before,.section-tag::after{content:'';width:30px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+.section-tag::after{background:linear-gradient(90deg,var(--cyan),transparent)}
+.section-title{font-family:var(--font-display);font-size:clamp(24px,3.5vw,38px);font-weight:700;letter-spacing:2px}
+
+/* API KEY */
+.api-section{max-width:700px;margin:0 auto 40px}
+.api-card{background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:12px;padding:24px;position:relative;overflow:hidden}
+.api-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--purple))}
+.api-label{font-family:var(--font-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text-dim);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.api-label .dot{width:4px;height:4px;border-radius:50%;background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+.api-row{display:flex;gap:10px}
+.api-input{flex:1;padding:12px 16px;background:var(--bg-card);border:1px solid var(--border-dim);border-radius:8px;font-family:var(--font-mono);font-size:12px;color:var(--text-primary);outline:none;transition:border-color .3s}
+.api-input:focus{border-color:var(--cyan)}
+.api-input::placeholder{color:var(--text-dim)}
+.api-save{padding:12px 24px;background:linear-gradient(135deg,var(--cyan),#0088ff);border:none;border-radius:8px;font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:2px;color:var(--bg-void);cursor:pointer;text-transform:uppercase}
+.api-status{margin-top:8px;font-family:var(--font-mono);font-size:10px;letter-spacing:1px}
+.api-status.ok{color:var(--green)}.api-status.err{color:var(--magenta)}
+.api-note{margin-top:10px;font-family:var(--font-mono);font-size:10px;color:var(--text-dim);line-height:1.6}
+
+/* INPUT TABS */
+.input-tabs{display:flex;gap:4px;max-width:500px;margin:0 auto 30px;padding:4px;background:var(--bg-card);border-radius:10px;border:1px solid var(--border-dim)}
+.input-tab{flex:1;padding:12px 16px;font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);background:transparent;border:1px solid transparent;border-radius:8px;cursor:pointer;transition:all .35s var(--ease-out-expo);text-align:center;display:flex;align-items:center;justify-content:center;gap:8px}
+.input-tab:hover{color:var(--text-secondary);background:var(--bg-elevated)}
+.input-tab.active{color:var(--text-primary);background:var(--bg-elevated);border-color:var(--border-glow)}
+.input-panel{display:none}.input-panel.active{display:block;animation:fsu .4s var(--ease-out-expo)}
+
+/* STEAM LOGIN */
+.steam-section{max-width:800px;margin:0 auto}
+.steam-card{background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:16px;padding:40px;text-align:center}
+.steam-card-title{font-family:var(--font-heading);font-size:20px;font-weight:700;color:var(--text-primary);margin-bottom:6px}
+.steam-card-sub{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);letter-spacing:1px;margin-bottom:28px}
+
+.steam-id-row{display:flex;gap:0;max-width:500px;margin:0 auto 20px;border:1px solid var(--border-dim);border-radius:8px;overflow:hidden;transition:border-color .3s}
+.steam-id-row:focus-within{border-color:var(--steam-blue);box-shadow:0 0 20px rgba(102,192,244,0.1)}
+.steam-id-prefix{padding:12px 14px;background:var(--steam);border-right:1px solid var(--border-dim);font-family:var(--font-mono);font-size:12px;color:var(--steam-blue);display:flex;align-items:center;white-space:nowrap;gap:8px}
+.steam-id-input{flex:1;padding:12px 14px;background:var(--bg-panel);border:none;outline:none;font-family:var(--font-mono);font-size:13px;color:var(--text-primary)}
+.steam-id-input::placeholder{color:var(--text-dim)}
+.steam-connect-btn{padding:12px 24px;background:linear-gradient(135deg,var(--steam-blue),#4a90d9);border:none;color:white;font-family:var(--font-heading);font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:filter .3s;white-space:nowrap}
+.steam-connect-btn:hover{filter:brightness(1.15)}
+.steam-connect-btn:disabled{opacity:.4;cursor:not-allowed}
+.steam-status{margin-top:12px;font-family:var(--font-mono);font-size:11px;letter-spacing:1px}
+.steam-status.ok{color:var(--green)}.steam-status.err{color:var(--magenta)}.steam-status.loading{color:var(--steam-blue)}
+
+/* Match count selector */
+.match-count{display:flex;gap:8px;justify-content:center;margin:24px 0;flex-wrap:wrap}
+.match-count-btn{padding:12px 24px;background:var(--bg-card);border:1px solid var(--border-dim);border-radius:8px;font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--text-dim);cursor:pointer;transition:all .3s;letter-spacing:2px;min-width:70px;text-align:center}
+.match-count-btn:hover{border-color:var(--border-glow);color:var(--text-secondary)}
+.match-count-btn.active{border-color:var(--amber);color:var(--amber);background:rgba(255,184,0,0.06);box-shadow:0 0 15px rgba(255,184,0,0.1)}
+.match-count-btn .mc-label{display:block;font-family:var(--font-mono);font-size:8px;letter-spacing:1px;color:var(--text-dim);margin-top:4px;font-weight:400}
+
+/* Steam profile card */
+.steam-profile{display:none;align-items:center;gap:16px;padding:16px 20px;background:var(--bg-card);border:1px solid var(--border-dim);border-radius:10px;margin:20px auto;max-width:500px}
+.steam-profile.show{display:flex}
+.steam-pfp{width:48px;height:48px;border-radius:8px;border:2px solid var(--steam-blue);object-fit:cover}
+.steam-name{font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:2px;color:var(--text-primary)}
+.steam-detail{font-family:var(--font-mono);font-size:10px;color:var(--text-dim);letter-spacing:1px}
+
+/* Match list preview */
+.match-list{display:none;flex-direction:column;gap:6px;max-width:600px;margin:20px auto;max-height:300px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--bg-elevated) transparent}
+.match-list.show{display:flex}
+.match-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg-card);border-radius:6px;border:1px solid var(--border-dim);font-family:var(--font-mono);font-size:11px}
+.match-map{color:var(--text-primary);font-weight:600}
+.match-score{font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:2px}
+.match-score.win{color:var(--green)}.match-score.loss{color:var(--magenta)}.match-score.draw{color:var(--amber)}
+.match-date{color:var(--text-dim);font-size:9px;letter-spacing:1px}
+.match-kd{color:var(--text-secondary)}
+
+/* UPLOAD */
+.upload-container{max-width:800px;margin:0 auto}
+.upload-zone{border:2px dashed var(--border-glow);border-radius:16px;padding:50px 40px;text-align:center;cursor:pointer;transition:all .4s var(--ease-out-expo);background:rgba(0,240,255,0.01)}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--cyan);background:rgba(0,240,255,0.04);box-shadow:0 0 40px rgba(0,240,255,0.06)}
+.upload-zone.has-file{border-style:solid;border-color:var(--green);background:rgba(0,255,136,0.03)}
+.upload-icon{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:var(--bg-card);border:1px solid var(--border-dim);display:flex;align-items:center;justify-content:center;transition:all .4s}
+.upload-zone:hover .upload-icon{border-color:var(--cyan);box-shadow:0 0 20px rgba(0,240,255,0.15)}
+.upload-icon svg{width:28px;height:28px;color:var(--cyan)}
+.upload-zone.has-file .upload-icon{border-color:var(--green)}.upload-zone.has-file .upload-icon svg{color:var(--green)}
+.upload-title{font-family:var(--font-heading);font-size:18px;font-weight:700;color:var(--text-primary);margin-bottom:6px}
+.upload-sub{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);letter-spacing:1px;margin-bottom:16px}
+.upload-formats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.upload-format{padding:4px 10px;background:var(--bg-card);border:1px solid var(--border-dim);border-radius:4px;font-family:var(--font-mono);font-size:9px;color:var(--text-dim);letter-spacing:1px}
+.upload-file-info{display:none;align-items:center;gap:12px;padding:12px 16px;background:var(--bg-card);border:1px solid var(--border-dim);border-radius:8px;margin-top:16px}
+.upload-zone.has-file .upload-file-info{display:flex}
+.file-name{font-family:var(--font-mono);font-size:12px;color:var(--text-primary);flex:1}
+.file-size{font-family:var(--font-mono);font-size:10px;color:var(--text-dim)}
+.file-remove{padding:5px 10px;background:rgba(255,45,106,0.1);border:1px solid rgba(255,45,106,0.2);border-radius:4px;font-family:var(--font-mono);font-size:9px;color:var(--magenta);cursor:pointer;letter-spacing:1px}
+
+.frame-config{max-width:800px;margin:20px auto 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.frame-config label{font-family:var(--font-mono);font-size:10px;color:var(--text-dim);letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.frame-config select{padding:8px 12px;background:var(--bg-card);border:1px solid var(--border-dim);border-radius:6px;font-family:var(--font-mono);font-size:11px;color:var(--text-primary);outline:none}
+
+/* Analyze btn */
+.analyze-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:420px;margin:28px auto 0;padding:16px 32px;background:linear-gradient(135deg,var(--amber),var(--magenta));border:none;border-radius:10px;cursor:pointer;font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:3px;color:white;text-transform:uppercase;transition:all .4s var(--ease-out-expo);position:relative;overflow:hidden}
+.analyze-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(255,184,0,0.3)}
+.analyze-btn:disabled{opacity:.3;cursor:not-allowed;transform:none;box-shadow:none}
+.error-box{padding:16px 20px;background:rgba(255,45,106,0.06);border:1px solid rgba(255,45,106,0.2);border-radius:10px;margin:16px auto 0;max-width:800px;font-family:var(--font-mono);font-size:12px;color:var(--magenta);line-height:1.6;display:none}
+.error-box.show{display:block}
+
+/* PROCESSING */
+.proc-section{display:none;background:var(--bg-deep)}.proc-section.active{display:block}
+.proc-container{max-width:900px;margin:0 auto}
+.proc-bar-card{background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:10px;padding:24px;text-align:center;margin-bottom:20px}
+.proc-title{font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:3px;color:var(--text-primary);margin-bottom:8px}
+.proc-sub{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);letter-spacing:1px;margin-bottom:16px}
+.proc-track{height:8px;background:var(--bg-card);border-radius:4px;overflow:hidden}
+.proc-fill{height:100%;border-radius:4px;width:0%;background:linear-gradient(90deg,var(--amber),var(--magenta));box-shadow:0 0 15px rgba(255,184,0,0.3);transition:width .5s var(--ease-out-expo)}
+.frames-preview{background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:10px;padding:20px;margin-bottom:20px}
+.frames-label{font-family:var(--font-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text-dim);margin-bottom:12px}
+.frames-grid{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin}
+.frame-thumb{width:160px;height:90px;border-radius:6px;border:1px solid var(--border-dim);object-fit:cover;flex-shrink:0}
+.frame-thumb.sent{border-color:var(--green);box-shadow:0 0 10px rgba(0,255,136,0.15)}
+.ai-log{background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:10px;padding:20px;max-height:300px;overflow-y:auto}
+.ai-log-label{font-family:var(--font-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text-dim);margin-bottom:12px}
+.log-entry{padding:8px 12px;background:var(--bg-card);border-radius:6px;margin-bottom:6px;font-family:var(--font-mono);font-size:11px;line-height:1.5;display:flex;align-items:flex-start;gap:10px}
+.log-entry .log-time{color:var(--text-dim);flex-shrink:0;font-size:9px;letter-spacing:1px;margin-top:2px}
+.log-entry .log-msg{color:var(--text-secondary)}
+.log-entry.ok .log-msg{color:var(--green)}.log-entry.err .log-msg{color:var(--magenta)}.log-entry.info .log-msg{color:var(--cyan)}
+
+/* RESULTS */
+.results-section{display:none;background:var(--bg-void)}.results-section.active{display:block;animation:fsu .6s var(--ease-out-expo)}
+.results-container{max-width:1200px;margin:0 auto}
+.result-tabs{display:flex;gap:4px;padding:4px;background:var(--bg-card);border-radius:10px;border:1px solid var(--border-dim);margin-bottom:24px}
+.result-tab{flex:1;padding:12px 16px;font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);background:transparent;border:1px solid transparent;border-radius:8px;cursor:pointer;transition:all .35s var(--ease-out-expo);text-align:center}
+.result-tab:hover{color:var(--text-secondary);background:var(--bg-elevated)}
+.result-tab.active{color:var(--text-primary);background:var(--bg-elevated);border-color:var(--border-glow)}
+.result-panel{display:none}.result-panel.active{display:block;animation:fsu .4s var(--ease-out-expo)}
+.results-grid{display:grid;grid-template-columns:420px 1fr;gap:20px}
+
+/* Chat */
+.chat-panel{background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;height:700px}
+.chat-header{padding:14px 20px;border-bottom:1px solid var(--border-dim);display:flex;align-items:center;justify-content:space-between}
+.chat-header-left{display:flex;align-items:center;gap:10px}
+.chat-avatar{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--amber),var(--magenta));display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:10px;font-weight:900;color:white}
+.chat-name{font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:2px;color:var(--text-primary)}
+.chat-model{font-family:var(--font-mono);font-size:9px;color:var(--text-dim);letter-spacing:1px}
+.chat-header-right{display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:9px;color:var(--green);letter-spacing:1px}
+.chat-header-right .s-dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s ease-in-out infinite}
+.chat-messages{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px;scrollbar-width:thin}
+.chat-msg{display:flex;gap:10px;max-width:92%;animation:fsu .3s var(--ease-out-expo)}
+.chat-msg.ai{align-self:flex-start}.chat-msg.user{align-self:flex-end;flex-direction:row-reverse}
+.chat-msg-av{width:26px;height:26px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px}
+.chat-msg.ai .chat-msg-av{background:rgba(255,184,0,0.1);border:1px solid rgba(255,184,0,0.2)}
+.chat-msg.user .chat-msg-av{background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.2)}
+.chat-msg-bubble{padding:10px 14px;border-radius:10px;font-family:var(--font-heading);font-size:13px;line-height:1.65;color:var(--text-primary)}
+.chat-msg.ai .chat-msg-bubble{background:var(--bg-card);border:1px solid var(--border-dim);border-top-left-radius:2px}
+.chat-msg.user .chat-msg-bubble{background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.2);border-top-right-radius:2px}
+.chat-typing{display:flex;gap:4px;padding:4px 0}
+.chat-typing span{width:6px;height:6px;border-radius:50%;background:var(--text-dim);animation:tb 1.4s ease-in-out infinite}
+.chat-typing span:nth-child(2){animation-delay:.2s}.chat-typing span:nth-child(3){animation-delay:.4s}
+@keyframes tb{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.chat-input-area{padding:14px 20px;border-top:1px solid var(--border-dim);display:flex;gap:10px;align-items:center}
+.chat-input{flex:1;padding:10px 14px;background:var(--bg-card);border:1px solid var(--border-dim);border-radius:8px;font-family:var(--font-heading);font-size:13px;color:var(--text-primary);outline:none;transition:border-color .3s}
+.chat-input:focus{border-color:var(--cyan)}.chat-input::placeholder{color:var(--text-dim)}
+.chat-send{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,var(--amber),var(--magenta));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s;flex-shrink:0}
+.chat-send:hover{transform:scale(1.05);box-shadow:0 4px 15px rgba(255,184,0,0.3)}
+.chat-send:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.chat-send svg{width:16px;height:16px;color:white}
+
+/* Report */
+.report-panel{display:flex;flex-direction:column;gap:12px}
+.report-card{background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:10px;padding:20px;white-space:pre-wrap;font-family:var(--font-heading);font-size:14px;line-height:1.7;color:var(--text-primary);position:relative;overflow:hidden}
+.report-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--amber),var(--magenta))}
+
+/* Mistakes */
+.mistakes-section{display:flex;flex-direction:column;gap:16px}
+.mistake-card{background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:10px;overflow:hidden;transition:border-color .3s}
+.mistake-card:hover{border-color:rgba(255,45,106,0.3)}
+.mistake-card::before{content:'';display:block;height:2px;background:var(--magenta)}
+.mistake-header{padding:16px 20px;display:flex;align-items:center;gap:16px}
+.mistake-time{font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--magenta);letter-spacing:2px}
+.mistake-label{font-family:var(--font-heading);font-size:14px;font-weight:600;color:var(--text-primary);flex:1}
+.mistake-body{padding:0 20px 16px;display:flex;gap:16px}
+.mistake-vid{width:320px;flex-shrink:0;border-radius:8px;overflow:hidden;background:#000;position:relative}
+.mistake-vid video{width:100%;display:block}
+.mistake-vid-ctrl{position:absolute;bottom:0;left:0;right:0;padding:8px 12px;background:linear-gradient(transparent,rgba(0,0,0,0.8));display:flex;align-items:center;gap:8px}
+.m-play{width:30px;height:30px;border-radius:6px;background:rgba(255,45,106,0.8);border:none;color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .2s}
+.m-play:hover{background:var(--magenta);transform:scale(1.1)}
+.m-range{font-family:var(--font-mono);font-size:10px;color:rgba(255,255,255,0.7);letter-spacing:1px}
+.mistake-desc{flex:1;font-family:var(--font-heading);font-size:13px;line-height:1.7;color:var(--text-secondary)}
+
+/* Psych */
+.psych-chat{background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;height:600px}
+.psych-header{padding:14px 20px;border-bottom:1px solid var(--border-dim);display:flex;align-items:center;gap:12px}
+.psych-av{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--green),#0088ff);display:flex;align-items:center;justify-content:center;font-size:18px}
+
+.new-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px;background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:10px;font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text-secondary);cursor:pointer;transition:all .3s;margin-top:20px}
+.new-btn:hover{border-color:var(--border-glow);color:var(--cyan);background:var(--bg-card)}
+
+footer{padding:40px;border-top:1px solid var(--border-dim);text-align:center}
+.footer-logo{font-family:var(--font-display);font-size:14px;font-weight:800;letter-spacing:6px;color:var(--amber);text-shadow:0 0 15px rgba(255,184,0,0.3);margin-bottom:8px}
+.footer-text{font-family:var(--font-mono);font-size:10px;color:var(--text-dim);letter-spacing:2px}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:1200px){.results-grid{grid-template-columns:1fr}.chat-panel{height:450px}.psych-chat{height:450px}.mistake-body{flex-direction:column}.mistake-vid{width:100%}}
+@media(max-width:768px){nav{padding:0 16px}section{padding:50px 16px}.hero{padding:80px 20px}.hero-methods{flex-direction:column;align-items:center}.frame-config{flex-direction:column}.match-count{flex-direction:column;align-items:center}.steam-id-row{flex-direction:column}.steam-id-prefix{border-right:none;border-bottom:1px solid var(--border-dim)}.result-tabs{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">AXIOM</div>
+  <div class="nav-game">&#x1F52B; COUNTER-STRIKE 2</div>
+  <div class="nav-status"><span class="pulse"></span> AI READY</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-cs2" style="opacity:0;animation:fsu .8s var(--ease-out-expo) .2s forwards">COUNTER-STRIKE 2</div>
+    <h1><span class="l1">YOUR AI COACH.</span><span class="l2">REAL AI. REAL ANALYSIS.</span></h1>
+    <p class="hero-sub">Connect <strong>Steam</strong> to analyze your match history, or upload gameplay footage. GPT-4o watches every round.</p>
+    <div class="hero-methods">
+      <a href="#analyze" class="method-card" onclick="setTimeout(()=>switchInputTab('steam'),100)">
+        <span class="m-icon">&#x1F6E1;</span>
+        <span class="m-title">STEAM LOGIN</span>
+        <span class="m-sub">Analyze 3-50 matches</span>
+      </a>
+      <a href="#analyze" class="method-card" onclick="setTimeout(()=>switchInputTab('upload'),100)">
+        <span class="m-icon">&#x1F4F9;</span>
+        <span class="m-title">UPLOAD VIDEO</span>
+        <span class="m-sub">Full match footage</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ANALYZE -->
+<section id="analyze" style="background:var(--bg-deep)">
+  <div class="section-header">
+    <div class="section-tag">CS2 AI Analysis</div>
+    <h2 class="section-title">ANALYZE YOUR GAMEPLAY</h2>
+  </div>
+
+  <div class="api-section">
+    <div class="api-card">
+      <div class="api-label"><span class="dot"></span> OpenAI API Key (required for AI analysis)</div>
+      <div class="api-row">
+        <input type="password" class="api-input" id="apiKeyInput" placeholder="sk-proj-...">
+        <button class="api-save" onclick="saveKey()">Save</button>
+      </div>
+      <div class="api-status" id="keyStatus"></div>
+      <div class="api-note">Stored in your browser only. Required for GPT-4o Vision analysis.</div>
+    </div>
+  </div>
+
+  <div class="input-tabs">
+    <button class="input-tab active" onclick="switchInputTab('steam')">&#x1F6E1; Steam Match History</button>
+    <button class="input-tab" onclick="switchInputTab('upload')">&#x1F4F9; Upload Video</button>
+  </div>
+
+  <!-- STEAM TAB -->
+  <div class="input-panel active" id="panelSteam">
+    <div class="steam-section">
+      <div class="steam-card">
+        <div class="steam-card-title">Connect your Steam profile</div>
+        <div class="steam-card-sub">Fetches your REAL CS2 stats from the Steam Web API</div>
+
+        <div style="margin-bottom:20px">
+          <div class="api-label"><span class="dot"></span> Steam Web API Key</div>
+          <div class="api-row">
+            <input type="password" class="api-input" id="steamKeyInput" placeholder="Your Steam API key">
+            <button class="api-save" onclick="saveSteamKey()">Save</button>
+          </div>
+          <div class="api-status" id="steamKeyStatus"></div>
+          <div class="api-note">Get your free key at <strong>steamcommunity.com/dev/apikey</strong> — needed to access your stats.</div>
+        </div>
+
+        <div class="steam-id-row">
+          <span class="steam-id-prefix">&#x1F6E1; Steam ID64</span>
+          <input type="text" class="steam-id-input" id="steamIdInput" placeholder="76561198012345678" oninput="checkSteamReady()">
+          <button class="steam-connect-btn" id="steamConnectBtn" disabled onclick="connectSteam()">FETCH DATA</button>
+        </div>
+        <div class="api-note" style="margin-top:8px">Your 17-digit Steam ID64. Find it at <strong>steamid.io</strong> — enter your profile URL there.</div>
+        <div class="steam-status" id="steamStatus"></div>
+
+        <div class="steam-profile" id="steamProfile">
+          <img class="steam-pfp" id="steamPfp" src="" alt="">
+          <div>
+            <div class="steam-name" id="steamName">--</div>
+            <div class="steam-detail" id="steamDetail">--</div>
+          </div>
+        </div>
+
+        <div id="statsSection" style="display:none">
+          <div style="font-family:var(--font-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--green);text-align:center;margin:16px 0 12px">&#x2713; REAL CS2 STATS LOADED</div>
+          <div class="match-list show" id="statsDisplay"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPLOAD TAB -->
+  <div class="input-panel" id="panelUpload">
+    <div class="upload-container">
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="fileInput" accept="video/*" style="display:none">
+        <div class="upload-icon"><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 3v12M17 8l-5-5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="upload-title">Drop your CS2 gameplay video</div>
+        <div class="upload-sub">or click to browse</div>
+        <div class="upload-formats"><span class="upload-format">MP4</span><span class="upload-format">MOV</span><span class="upload-format">WEBM</span><span class="upload-format">MKV</span></div>
+        <div class="upload-file-info"><span class="file-name" id="fileName">--</span><span class="file-size" id="fileSize">--</span><button class="file-remove" onclick="removeFile(event)">REMOVE</button></div>
+      </div>
+      <div class="frame-config">
+        <label>Capture every: <select id="captureInterval"><option value="10">10s</option><option value="15" selected>15s</option><option value="30">30s</option><option value="60">60s</option></select></label>
+        <label style="color:var(--text-secondary)">Covers the full video — stitched into grid composites</label>
+      </div>
+    </div>
+  </div>
+
+  <button class="analyze-btn" id="analyzeBtn" disabled onclick="startAnalysis()">&#x1F52B; ANALYZE CS2 GAMEPLAY</button>
+  <div class="error-box" id="errorBox"></div>
+</section>
+
+<!-- PROCESSING -->
+<section class="proc-section" id="procSection">
+  <div class="section-header"><div class="section-tag">GPT-4o Vision Active</div><h2 class="section-title">ANALYZING CS2 GAMEPLAY</h2></div>
+  <div class="proc-container">
+    <div class="proc-bar-card">
+      <div class="proc-title" id="procTitle">INITIALIZING...</div>
+      <div class="proc-sub" id="procSub">Preparing analysis pipeline</div>
+      <div class="proc-track"><div class="proc-fill" id="procFill"></div></div>
+    </div>
+    <div class="frames-preview"><div class="frames-label">Frames sent to GPT-4o Vision</div><div class="frames-grid" id="framesGrid"></div></div>
+    <div class="ai-log" id="aiLog"><div class="ai-log-label">AI Pipeline Log</div></div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="results-section" id="resultsSection">
+  <div class="section-header"><div class="section-tag">AI Analysis Complete</div><h2 class="section-title">YOUR CS2 COACHING REPORT</h2></div>
+  <div class="results-container">
+    <div class="result-tabs">
+      <button class="result-tab active" onclick="switchResultTab('report')">&#x1F4CB; Report + Chat</button>
+      <button class="result-tab" onclick="switchResultTab('mistakes')">&#x1F3AC; Mistake Clips</button>
+      <button class="result-tab" onclick="switchResultTab('psych')">&#x1F9D8; Mental Coach</button>
+    </div>
+    <div class="result-panel active" id="tabReport">
+      <div class="results-grid">
+        <div class="chat-panel">
+          <div class="chat-header"><div class="chat-header-left"><div class="chat-avatar">AX</div><div><div class="chat-name">CS2 COACH</div><div class="chat-model">GPT-4o · CS2 Specialist</div></div></div><div class="chat-header-right"><span class="s-dot"></span> Live</div></div>
+          <div class="chat-messages" id="chatMessages"></div>
+          <div class="chat-input-area"><input type="text" class="chat-input" id="chatInput" placeholder="Ask about your CS2 gameplay..." onkeydown="if(event.key==='Enter')sendChat('game')"><button class="chat-send" id="chatSendBtn" onclick="sendChat('game')"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div>
+        </div>
+        <div class="report-panel" id="reportPanel"></div>
+      </div>
+    </div>
+    <div class="result-panel" id="tabMistakes"><div class="mistakes-section" id="mistakesSection"></div></div>
+    <div class="result-panel" id="tabPsych">
+      <div class="psych-chat">
+        <div class="psych-header"><div class="psych-av">&#x1F9D8;</div><div><div class="chat-name" style="color:var(--green)">MENTAL COACH</div><div class="chat-model">GPT-4o · Sports Psychology · Tilt Management</div></div></div>
+        <div class="chat-messages" id="psychMessages"></div>
+        <div class="chat-input-area"><input type="text" class="chat-input" id="psychInput" placeholder="Talk about tilt, confidence, mental game..." onkeydown="if(event.key==='Enter')sendChat('psych')"><button class="chat-send" id="psychSendBtn" onclick="sendChat('psych')" style="background:linear-gradient(135deg,var(--green),#0088ff)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div>
+      </div>
+    </div>
+    <button class="new-btn" onclick="resetAll()">&#x21BB; ANALYZE AGAIN</button>
+  </div>
+</section>
+
+<footer><div class="footer-logo">AXIOM</div><p class="footer-text">CS2 AI COACH · POWERED BY GPT-4o VISION</p></footer>
+<video id="hiddenVideo" style="display:none" muted></video>
+<canvas id="hiddenCanvas" style="display:none"></canvas>
+
+<script>
+let apiKey = localStorage.getItem('axiom_key') || '';
+let selectedFile = null;
+let extractedFrames = [];
+let analysisReport = '';
+let chatHistory = [];
+let psychHistory = [];
+let captureIntervalUsed = 15;
+let steamConnected = false;
+let steamId = '';
+let analysisMode = 'upload'; // 'upload' or 'steam'
+
+if (apiKey) { document.getElementById('apiKeyInput').value = apiKey; document.getElementById('keyStatus').textContent = '\u2713 Key saved'; document.getElementById('keyStatus').className = 'api-status ok'; }
+
+function saveKey() {
+  const k = document.getElementById('apiKeyInput').value.trim();
+  if (!k.startsWith('sk-')) { document.getElementById('keyStatus').textContent = '\u2717 Must start with sk-'; document.getElementById('keyStatus').className = 'api-status err'; return; }
+  apiKey = k; localStorage.setItem('axiom_key', k);
+  document.getElementById('keyStatus').textContent = '\u2713 Saved'; document.getElementById('keyStatus').className = 'api-status ok'; checkReady();
+}
+
+function switchInputTab(tab) {
+  document.querySelectorAll('.input-tab').forEach((t, i) => t.classList.toggle('active', (tab === 'steam' ? i === 0 : i === 1)));
+  document.getElementById('panelSteam').classList.toggle('active', tab === 'steam');
+  document.getElementById('panelUpload').classList.toggle('active', tab === 'upload');
+  analysisMode = tab === 'steam' ? 'steam' : 'upload';
+  checkReady();
+}
+
+function switchResultTab(t) {
+  ['report','mistakes','psych'].forEach(k => {
+    document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === t);
+  });
+  document.querySelectorAll('.result-tab').forEach((el, i) => el.classList.toggle('active', ['report','mistakes','psych'][i] === t));
+}
+
+// ═══ UPLOAD ═══
+const uploadZone = document.getElementById('uploadZone');
+const fileInput = document.getElementById('fileInput');
+uploadZone.addEventListener('click', e => { if (!e.target.closest('.file-remove')) fileInput.click(); });
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('dragover'); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', () => { if (fileInput.files[0]) handleFile(fileInput.files[0]); });
+
+function handleFile(f) { selectedFile = f; uploadZone.classList.add('has-file'); document.getElementById('fileName').textContent = f.name; document.getElementById('fileSize').textContent = (f.size/(1024*1024)).toFixed(1)+' MB'; checkReady(); }
+function removeFile(e) { e.stopPropagation(); selectedFile = null; uploadZone.classList.remove('has-file'); fileInput.value = ''; checkReady(); }
+function checkReady() {
+  const ready = apiKey && ((analysisMode === 'upload' && selectedFile) || (analysisMode === 'steam' && steamConnected));
+  document.getElementById('analyzeBtn').disabled = !ready;
+}
+
+// ═══ STEAM (REAL API) ═══
+let steamApiKey = localStorage.getItem('axiom_steam_key') || '';
+let realSteamData = null; // raw stats from Steam API
+
+if (steamApiKey) { document.getElementById('steamKeyInput').value = steamApiKey; document.getElementById('steamKeyStatus').textContent = '\u2713 Key saved'; document.getElementById('steamKeyStatus').className = 'api-status ok'; }
+
+function saveSteamKey() {
+  const k = document.getElementById('steamKeyInput').value.trim();
+  if (k.length < 10) { document.getElementById('steamKeyStatus').textContent = '\u2717 Invalid key'; document.getElementById('steamKeyStatus').className = 'api-status err'; return; }
+  steamApiKey = k; localStorage.setItem('axiom_steam_key', k);
+  document.getElementById('steamKeyStatus').textContent = '\u2713 Saved'; document.getElementById('steamKeyStatus').className = 'api-status ok';
+  checkSteamReady();
+}
+
+function checkSteamReady() {
+  const id = document.getElementById('steamIdInput').value.trim();
+  document.getElementById('steamConnectBtn').disabled = !(id.length >= 5 && steamApiKey);
+}
+
+// CORS proxy — try multiple fallbacks
+async function proxyFetch(url) {
+  const proxies = [
+    'https://corsproxy.io/?',
+    'https://api.allorigins.win/raw?url='
+  ];
+  for (const proxy of proxies) {
+    try {
+      const r = await fetch(proxy + encodeURIComponent(url));
+      if (r.ok) return await r.json();
+    } catch {}
+  }
+  throw new Error('All CORS proxies failed. Try again or check your keys.');
+}
+
+async function connectSteam() {
+  const input = document.getElementById('steamIdInput').value.trim();
+  const status = document.getElementById('steamStatus');
+  status.className = 'steam-status loading'; status.textContent = '\u26A1 Fetching real data from Steam Web API...';
+
+  steamId = input;
+
+  try {
+    // Step 1: Resolve vanity URL if not a SteamID64
+    let steam64 = input;
+    if (!/^\d{17}$/.test(input)) {
+      status.textContent = '\u26A1 Resolving vanity URL...';
+      const vanity = await proxyFetch(`https://api.steampowered.com/ISteamUser/ResolveVanityURL/v1/?key=${steamApiKey}&vanityurl=${input}`);
+      if (vanity.response?.success === 1) {
+        steam64 = vanity.response.steamid;
+      } else {
+        throw new Error('Could not resolve that Steam name. Use your 17-digit Steam ID64 instead (find it at steamid.io).');
+      }
+    }
+
+    // Step 2: Get player profile
+    status.textContent = '\u26A1 Loading profile...';
+    const profileData = await proxyFetch(`https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?key=${steamApiKey}&steamids=${steam64}`);
+    const player = profileData.response?.players?.[0];
+
+    if (player) {
+      document.getElementById('steamPfp').src = player.avatarmedium || player.avatar;
+      document.getElementById('steamName').textContent = player.personaname || 'Player';
+      document.getElementById('steamDetail').textContent = `Steam64: ${steam64} \u00b7 CS2`;
+      document.getElementById('steamProfile').classList.add('show');
+    }
+
+    // Step 3: Get CS2 stats (appid 730 covers both CSGO and CS2)
+    status.textContent = '\u26A1 Fetching CS2 statistics...';
+    const statsData = await proxyFetch(`https://api.steampowered.com/ISteamUserStats/GetUserStatsForGame/v2/?key=${steamApiKey}&steamid=${steam64}&appid=730`);
+
+    if (!statsData.playerstats?.stats) {
+      throw new Error('Could not load CS2 stats. Make sure your Steam profile and game details are set to PUBLIC in Steam privacy settings.');
+    }
+
+    // Parse stats into readable format
+    const rawStats = {};
+    statsData.playerstats.stats.forEach(s => { rawStats[s.name] = s.value; });
+
+    realSteamData = {
+      steam64,
+      name: player?.personaname || input,
+      stats: rawStats,
+      formatted: formatSteamStats(rawStats)
+    };
+
+    // Display stats
+    const display = document.getElementById('statsDisplay');
+    display.innerHTML = realSteamData.formatted.map(s =>
+      `<div class="match-item"><span class="match-map">${s.label}</span><span class="match-kd" style="color:var(--text-primary);font-weight:600">${s.value}</span></div>`
+    ).join('');
+
+    document.getElementById('statsSection').style.display = 'block';
+    steamConnected = true;
+    status.className = 'steam-status ok';
+    status.textContent = `\u2713 Real CS2 stats loaded for ${player?.personaname || steam64} — ${Object.keys(rawStats).length} data points fetched!`;
+    checkReady();
+
+  } catch (err) {
+    status.className = 'steam-status err';
+    status.textContent = '\u2717 ' + err.message;
+    steamConnected = false;
+    checkReady();
+  }
+}
+
+function formatSteamStats(s) {
+  const g = (k) => s[k] || 0;
+  const kd = g('total_deaths') > 0 ? (g('total_kills') / g('total_deaths')).toFixed(2) : '0';
+  const hsPercent = g('total_kills') > 0 ? ((g('total_kills_headshot') / g('total_kills')) * 100).toFixed(1) : '0';
+  const accuracy = g('total_shots_fired') > 0 ? ((g('total_shots_hit') / g('total_shots_fired')) * 100).toFixed(1) : '0';
+  const winRate = g('total_rounds_played') > 0 ? ((g('total_wins') / g('total_rounds_played')) * 100).toFixed(1) : '0';
+  const mvps = g('total_mvps');
+
+  return [
+    { label: 'Total Kills', value: g('total_kills').toLocaleString() },
+    { label: 'Total Deaths', value: g('total_deaths').toLocaleString() },
+    { label: 'K/D Ratio', value: kd },
+    { label: 'Headshot %', value: hsPercent + '%' },
+    { label: 'Accuracy', value: accuracy + '%' },
+    { label: 'Total Wins (rounds)', value: g('total_wins').toLocaleString() },
+    { label: 'Rounds Played', value: g('total_rounds_played').toLocaleString() },
+    { label: 'Round Win Rate', value: winRate + '%' },
+    { label: 'MVPs', value: mvps.toLocaleString() },
+    { label: 'Bombs Planted', value: g('total_planted_bombs').toLocaleString() },
+    { label: 'Bombs Defused', value: g('total_defused_bombs').toLocaleString() },
+    { label: 'Knife Kills', value: g('total_kills_knife').toLocaleString() },
+    { label: 'Pistol Kills', value: (g('total_kills_glock')+g('total_kills_deagle')+g('total_kills_elite')+g('total_kills_fiveseven')+g('total_kills_hkp2000')+g('total_kills_p250')+g('total_kills_tec9')).toLocaleString() },
+    { label: 'AK-47 Kills', value: g('total_kills_ak47').toLocaleString() },
+    { label: 'M4 Kills', value: (g('total_kills_m4a1')+g('total_kills_m4a1')).toLocaleString() },
+    { label: 'AWP Kills', value: g('total_kills_awp').toLocaleString() },
+    { label: 'Dust II Rounds', value: g('total_rounds_map_de_dust2').toLocaleString() },
+    { label: 'Mirage Rounds', value: g('total_rounds_map_de_mirage').toLocaleString() },
+    { label: 'Inferno Rounds', value: g('total_rounds_map_de_inferno').toLocaleString() },
+    { label: 'Nuke Rounds', value: g('total_rounds_map_de_nuke').toLocaleString() },
+    { label: 'Dust II Wins', value: g('total_wins_map_de_dust2').toLocaleString() },
+    { label: 'Mirage Wins', value: g('total_wins_map_de_mirage').toLocaleString() },
+    { label: 'Inferno Wins', value: g('total_wins_map_de_inferno').toLocaleString() },
+    { label: 'Nuke Wins', value: g('total_wins_map_de_nuke').toLocaleString() },
+    { label: 'Damage Done', value: g('total_damage_done').toLocaleString() },
+    { label: 'Money Earned', value: '$' + g('total_money_earned').toLocaleString() },
+    { label: 'Hostages Rescued', value: g('total_rescued_hostages').toLocaleString() },
+    { label: 'Weapons Donated', value: g('total_weapons_donated').toLocaleString() },
+    { label: 'Dominations', value: g('total_dominations').toLocaleString() },
+    { label: 'Revenges', value: g('total_revenges').toLocaleString() },
+  ];
+}
+
+// ═══ FRAME EXTRACTION ═══
+function extractFullVideo(file, intervalSec, onProgress) {
+  return new Promise((resolve, reject) => {
+    const video = document.getElementById('hiddenVideo');
+    const c = document.getElementById('hiddenCanvas');
+    const ctx = c.getContext('2d');
+    const url = URL.createObjectURL(file);
+    video.src = url;
+    video.onloadedmetadata = () => {
+      c.width = 640; c.height = 360;
+      const times = []; for (let t = 2; t < video.duration - 1; t += intervalSec) times.push(t);
+      const raw = []; let idx = 0;
+      function next() {
+        if (idx >= times.length) { URL.revokeObjectURL(url); resolve(stitchGrids(raw)); return; }
+        video.currentTime = times[idx];
+      }
+      video.onseeked = () => {
+        ctx.drawImage(video, 0, 0, c.width, c.height);
+        const t = times[idx], m = Math.floor(t/60), s = Math.floor(t%60);
+        ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(0,0,70,24);
+        ctx.fillStyle = '#ffb800'; ctx.font = 'bold 14px monospace';
+        ctx.fillText(`${m}:${s.toString().padStart(2,'0')}`, 6, 17);
+        raw.push({ time: t, dataUrl: c.toDataURL('image/jpeg', 0.75) });
+        if (onProgress) onProgress(idx + 1, times.length);
+        idx++; next();
+      };
+      next();
+    };
+    video.onerror = () => reject(new Error('Cannot load video'));
+  });
+}
+
+function stitchGrids(raw) {
+  const COLS=3,ROWS=3,FW=640,FH=360,per=COLS*ROWS,out=[];
+  for (let g=0;g<raw.length;g+=per) {
+    const batch=raw.slice(g,g+per);
+    const cv=document.createElement('canvas'); cv.width=FW*COLS; cv.height=FH*ROWS;
+    const cx=cv.getContext('2d');
+    cx.fillStyle='#06080c'; cx.fillRect(0,0,cv.width,cv.height);
+    batch.forEach((f,i) => {
+      const img=new Image(); img.src=f.dataUrl;
+      const col=i%COLS, row=Math.floor(i/COLS);
+      cx.drawImage(img,col*FW,row*FH,FW,FH);
+      cx.strokeStyle='rgba(255,184,0,0.2)'; cx.lineWidth=2; cx.strokeRect(col*FW,row*FH,FW,FH);
+    });
+    const s=batch[0].time, e=batch[batch.length-1].time;
+    const fmt=t=>`${Math.floor(t/60)}:${Math.floor(t%60).toString().padStart(2,'0')}`;
+    cx.fillStyle='rgba(0,0,0,0.8)'; cx.fillRect(0,0,cv.width,30);
+    cx.fillStyle='#ffb800'; cx.font='bold 16px monospace';
+    cx.fillText(`GRID ${Math.floor(g/per)+1}  |  ${fmt(s)} \u2014 ${fmt(e)}  |  ${batch.length} frames`,12,21);
+    out.push(cv.toDataURL('image/jpeg',0.82));
+  }
+  return out;
+}
+
+// ═══ LOG ═══
+function addLog(msg, type='') {
+  const log=document.getElementById('aiLog');
+  const div=document.createElement('div'); div.className=`log-entry ${type}`;
+  div.innerHTML=`<span class="log-time">${new Date().toLocaleTimeString()}</span><span class="log-msg">${msg}</span>`;
+  log.appendChild(div); log.scrollTop=log.scrollHeight;
+}
+
+// ═══ GPT-4o VISION ═══
+async function callGPT(messages, maxTokens=4000) {
+  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+    method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiKey}`},
+    body: JSON.stringify({ model:'gpt-4o', messages, max_tokens:maxTokens, temperature:0.7 })
+  });
+  if (!r.ok) { const e=await r.json().catch(()=>({})); throw new Error(e.error?.message||`API ${r.status}`); }
+  return (await r.json()).choices[0].message.content;
+}
+
+// ═══ MAIN ANALYSIS ═══
+async function startAnalysis() {
+  const err=document.getElementById('errorBox'); err.classList.remove('show');
+  if (!apiKey) { err.textContent='Enter your OpenAI API key.'; err.classList.add('show'); return; }
+
+  document.getElementById('analyze').style.display='none';
+  document.getElementById('procSection').classList.add('active');
+  document.getElementById('framesGrid').innerHTML='';
+  document.getElementById('aiLog').innerHTML='<div class="ai-log-label">AI Pipeline Log</div>';
+  document.getElementById('procFill').style.width='0%';
+  document.getElementById('procSection').scrollIntoView({behavior:'smooth'});
+
+  try {
+    let sysPrompt, userContent;
+
+    if (analysisMode === 'steam') {
+      // STEAM MODE: Send REAL stats to GPT
+      if (!realSteamData) throw new Error('No Steam data loaded');
+
+      const stats = realSteamData.stats;
+      const name = realSteamData.name;
+      const dataPoints = Object.keys(stats).length;
+
+      addLog(`Analyzing ${dataPoints} real CS2 data points for ${name}`, 'info');
+      document.getElementById('procTitle').textContent = 'ANALYZING REAL CS2 STATS...';
+      document.getElementById('procSub').textContent = `${dataPoints} stats from Steam Web API`;
+      document.getElementById('procFill').style.width = '30%';
+
+      // Build comprehensive stats text
+      const g = k => stats[k] || 0;
+      const kd = g('total_deaths') > 0 ? (g('total_kills') / g('total_deaths')).toFixed(2) : 'N/A';
+      const hs = g('total_kills') > 0 ? ((g('total_kills_headshot') / g('total_kills')) * 100).toFixed(1) : '0';
+      const acc = g('total_shots_fired') > 0 ? ((g('total_shots_hit') / g('total_shots_fired')) * 100).toFixed(1) : '0';
+      const wr = g('total_rounds_played') > 0 ? ((g('total_wins') / g('total_rounds_played')) * 100).toFixed(1) : '0';
+
+      const maps = ['dust2','mirage','inferno','nuke','train','overpass','vertigo','ancient','anubis','cache'];
+      const mapStats = maps.map(m => {
+        const rounds = g(`total_rounds_map_de_${m}`);
+        const wins = g(`total_wins_map_de_${m}`);
+        if (rounds > 0) return `${m}: ${rounds} rounds, ${wins} wins (${((wins/rounds)*100).toFixed(1)}% WR)`;
+        return null;
+      }).filter(Boolean).join('\n');
+
+      const weapons = [
+        `AK-47: ${g('total_kills_ak47')} kills`,
+        `M4: ${g('total_kills_m4a1')} kills`,
+        `AWP: ${g('total_kills_awp')} kills`,
+        `Deagle: ${g('total_kills_deagle')} kills`,
+        `Glock: ${g('total_kills_glock')} kills`,
+        `USP/P2000: ${g('total_kills_hkp2000')} kills`,
+        `P250: ${g('total_kills_p250')} kills`,
+        `Knife: ${g('total_kills_knife')} kills`,
+        `HE Grenade: ${g('total_kills_hegrenade')} kills`,
+        `Molotov: ${g('total_kills_molotov')} kills`,
+      ].join('\n');
+
+      const fullStatsText = `
+PLAYER: ${name}
+STEAM ID: ${realSteamData.steam64}
+
+=== CORE STATS ===
+Total Kills: ${g('total_kills')}
+Total Deaths: ${g('total_deaths')}
+K/D Ratio: ${kd}
+Headshot %: ${hs}%
+Accuracy (shots hit/fired): ${acc}% (${g('total_shots_hit')}/${g('total_shots_fired')})
+Round Win Rate: ${wr}%
+Total Rounds Played: ${g('total_rounds_played')}
+Total Wins: ${g('total_wins')}
+MVPs: ${g('total_mvps')}
+Total Damage Done: ${g('total_damage_done')}
+Total Money Earned: $${g('total_money_earned')}
+
+=== WEAPON KILLS ===
+${weapons}
+
+=== MAP STATS ===
+${mapStats}
+
+=== OBJECTIVE PLAY ===
+Bombs Planted: ${g('total_planted_bombs')}
+Bombs Defused: ${g('total_defused_bombs')}
+Hostages Rescued: ${g('total_rescued_hostages')}
+
+=== SOCIAL ===
+Weapons Donated: ${g('total_weapons_donated')}
+Dominations: ${g('total_dominations')}
+Revenges: ${g('total_revenges')}
+Times Window Broken: ${g('total_broken_windows')}
+`;
+
+      sysPrompt = `You are AXIOM, an elite AI coach for Counter-Strike 2.
+You are analyzing a player's REAL lifetime CS2 statistics fetched directly from the Steam Web API. This is actual data, not simulated.
+
+Analyze deeply. Calculate ratios, compare to typical ranks, identify weaknesses.
+
+Format EXACTLY:
+
+## PLAYER PROFILE
+[Skill assessment based on K/D, HS%, accuracy, round WR. Estimate their approximate rank/skill tier.]
+
+## MAIN WEAKNESS
+[The #1 issue visible in their stats — be specific. Low HS%? Bad accuracy? Over-reliance on one weapon? Poor objective play?]
+
+## WHY IT MATTERS
+[How this weakness costs them rounds and games. Use the actual numbers.]
+
+## MAP ANALYSIS
+[Best and worst maps by win rate. Where should they practice? Where are they strong?]
+
+## WEAPON ANALYSIS
+[Rifle vs pistol vs AWP balance. Are they too AWP-dependent? Do they need to improve rifle play? Pistol round performance?]
+
+## OBJECTIVE PLAY
+[Bombs planted/defused ratio. Are they entry fragging or lurking? T-side vs CT-side tendencies.]
+
+## YOUR TASK FOR NEXT 10 GAMES
+[2-3 concrete, measurable actions based on the data]
+
+## POSITIVE TRENDS
+[What they're doing well — always find something positive in the data]
+
+Use EXACT numbers from their stats. Be a direct CS2 coach. This is real data — give real analysis.`;
+
+      userContent = [{ type:'text', text:`Here are my real CS2 statistics from the Steam Web API:\n${fullStatsText}\n\nGive me deep analysis and honest coaching based on this real data.` }];
+      extractedFrames = [];
+
+      addLog('Sending real stats to GPT-4o for deep analysis...', 'info');
+      document.getElementById('procFill').style.width = '50%';
+
+    } else {
+      // VIDEO MODE
+      if (!selectedFile) { throw new Error('No video selected'); }
+      const interval = parseInt(document.getElementById('captureInterval').value) || 15;
+      captureIntervalUsed = interval;
+
+      addLog(`Scanning full video: ${selectedFile.name}`, 'info');
+      document.getElementById('procTitle').textContent = 'SCANNING CS2 MATCH...';
+      document.getElementById('procSub').textContent = `Capturing every ${interval}s`;
+      document.getElementById('procFill').style.width = '5%';
+
+      extractedFrames = await extractFullVideo(selectedFile, interval, (done, total) => {
+        document.getElementById('procFill').style.width = (5 + Math.round((done/total)*25)) + '%';
+        document.getElementById('procSub').textContent = `Captured ${done}/${total} frames...`;
+      });
+
+      addLog(`\u2713 ${extractedFrames.length} grid composites created`, 'ok');
+      document.getElementById('procFill').style.width = '35%';
+      extractedFrames.forEach(d => { const img=document.createElement('img'); img.src=d; img.className='frame-thumb'; img.style.width='300px'; img.style.height='auto'; document.getElementById('framesGrid').appendChild(img); });
+
+      sysPrompt = `You are AXIOM, an elite AI coach for Counter-Strike 2.
+You are analyzing a player's FULL CS2 match via grid composite images. Each image is a 3x3 grid of frames captured every ${interval} seconds. Timestamps are in each frame's top-left corner.
+
+Format EXACTLY:
+
+## MATCH OVERVIEW
+[Map, approximate score, how the match progressed]
+
+## MAIN MISTAKE (this match)
+[1 specific recurring pattern — reference timestamps]
+
+## WHY IT HAPPENED
+[Root cause using evidence from multiple frames]
+
+## TIMELINE BREAKDOWN
+[Key moments with timestamps — deaths, clutches, eco decisions, rotations]
+
+## PATTERN CHECK
+[Recurring behavior visible across the match]
+
+## YOUR TASK FOR NEXT 3 GAMES
+[1 concrete action]
+
+## PROGRESS NOTE
+[1 positive thing — reference specific frames]
+
+Be specific. Reference timestamps. Be a direct CS2 coach.`;
+
+      const imgs = extractedFrames.map(f => ({ type:'image_url', image_url:{url:f,detail:'high'} }));
+      userContent = [{ type:'text', text:`Analyze my full CS2 match. ${extractedFrames.length} grid composites, captured every ${interval}s.` }, ...imgs];
+
+      addLog(`Sending ${extractedFrames.length} grids to GPT-4o Vision...`, 'info');
+    }
+
+    document.getElementById('procTitle').textContent = 'GPT-4o ANALYZING...';
+    document.getElementById('procSub').textContent = 'AI reviewing your CS2 gameplay';
+    document.getElementById('procFill').style.width = '50%';
+
+    analysisReport = await callGPT([{ role:'system', content:sysPrompt }, { role:'user', content:userContent }]);
+
+    addLog('\u2713 Analysis complete', 'ok');
+    document.getElementById('procFill').style.width = '100%';
+    document.getElementById('procTitle').textContent = 'DONE';
+    await new Promise(r => setTimeout(r, 600));
+    showResults();
+
+  } catch(e) {
+    addLog(`\u2717 ${e.message}`, 'err');
+    document.getElementById('procTitle').textContent = 'ERROR';
+    document.getElementById('procSub').textContent = e.message;
+  }
+}
+
+// ═══ RESULTS ═══
+function showResults() {
+  document.getElementById('procSection').classList.remove('active');
+  document.getElementById('resultsSection').classList.add('active');
+  document.getElementById('resultsSection').scrollIntoView({behavior:'smooth'});
+
+  document.getElementById('reportPanel').innerHTML = `<div class="report-card">${fmtReport(analysisReport)}</div>`;
+
+  chatHistory = []; document.getElementById('chatMessages').innerHTML = '';
+  addMsg('chatMessages','ai',"I've analyzed your CS2 gameplay. Report is on the right. Ask me anything \u2014 specific rounds, utility usage, positioning, economy decisions.");
+
+  psychHistory = []; document.getElementById('psychMessages').innerHTML = '';
+  addMsg('psychMessages','ai',"Hey. I've seen your match analysis. How are you feeling about that game? Any tilt, frustration, or moments where your focus dropped? Let's work through it.");
+
+  buildMistakeClips();
+}
+
+function fmtReport(t) {
+  return t.replace(/## (.*)/g,'<div style="font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:2px;color:var(--amber);margin-top:20px;margin-bottom:8px">$1</div>')
+    .replace(/\*\*(.*?)\*\*/g,'<strong style="color:var(--amber)">$1</strong>')
+    .replace(/`(.*?)`/g,'<code style="padding:2px 6px;background:var(--bg-elevated);border-radius:3px;font-family:var(--font-mono);font-size:11px;color:var(--amber)">$1</code>')
+    .replace(/\n/g,'<br>');
+}
+
+// ═══ CHAT ═══
+function addMsg(containerId, role, text) {
+  const el=document.getElementById(containerId);
+  const div=document.createElement('div'); div.className=`chat-msg ${role}`;
+  const icon = role==='ai' ? (containerId==='psychMessages' ? '\u{1F9D8}' : '\u{1F52B}') : '\u{1F3AE}';
+  div.innerHTML=`<div class="chat-msg-av">${icon}</div><div class="chat-msg-bubble">${text}</div>`;
+  el.appendChild(div); el.scrollTop=el.scrollHeight;
+}
+
+async function sendChat(mode) {
+  const isGame = mode === 'game';
+  const inputEl = document.getElementById(isGame ? 'chatInput' : 'psychInput');
+  const sendBtn = document.getElementById(isGame ? 'chatSendBtn' : 'psychSendBtn');
+  const container = isGame ? 'chatMessages' : 'psychMessages';
+  const history = isGame ? chatHistory : psychHistory;
+  const msg = inputEl.value.trim(); if (!msg) return; inputEl.value = '';
+
+  addMsg(container, 'user', escapeHtml(msg));
+
+  const el=document.getElementById(container);
+  const typing=document.createElement('div'); typing.className='chat-msg ai';
+  const icon = isGame ? '\u{1F52B}' : '\u{1F9D8}';
+  typing.innerHTML=`<div class="chat-msg-av">${icon}</div><div class="chat-msg-bubble"><div class="chat-typing"><span></span><span></span><span></span></div></div>`;
+  el.appendChild(typing); el.scrollTop=el.scrollHeight;
+  sendBtn.disabled = true;
+
+  try {
+    const sysContent = isGame
+      ? `You are AXIOM, an elite CS2 coach. You analyzed the player's gameplay:\n\n${analysisReport}\n\nAnswer questions about their CS2 gameplay. Be direct, specific, concise (2-4 sentences). Reference their actual mistakes.`
+      : `You are a sports psychologist for CS2 esports. Player's analysis:\n\n${analysisReport}\n\nHelp with: tilt, frustration, confidence, mental resets. Validate emotions first, then give actionable techniques. 3-5 sentences. No fluff.`;
+
+    const messages = [{ role:'system', content:sysContent }, ...history, { role:'user', content:msg }];
+    const reply = await callGPT(messages, 400);
+
+    typing.remove();
+    addMsg(container, 'ai', fmtReport(reply));
+    history.push({ role:'user', content:msg }, { role:'assistant', content:reply });
+  } catch(e) {
+    typing.remove();
+    addMsg(container, 'ai', `<span style="color:var(--magenta)">Error: ${e.message}</span>`);
+  }
+  sendBtn.disabled = false;
+}
+
+function escapeHtml(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+// ═══ MISTAKE CLIPS ═══
+function buildMistakeClips() {
+  const section = document.getElementById('mistakesSection');
+  const regex = /(\d{1,2}):(\d{2})/g;
+  const timestamps = []; let match;
+  while ((match = regex.exec(analysisReport)) !== null) {
+    const sec = parseInt(match[1])*60 + parseInt(match[2]);
+    const start = Math.max(0, match.index-60), end = Math.min(analysisReport.length, match.index+match[0].length+60);
+    const ctx = analysisReport.substring(start,end).replace(/[#*`\n]/g,' ').trim();
+    if (!timestamps.some(t => Math.abs(t.time-sec)<5)) timestamps.push({time:sec, label:`${match[1]}:${match[2]}`, context:ctx});
+  }
+
+  if (!timestamps.length) { section.innerHTML='<div style="padding:40px;text-align:center;font-family:var(--font-mono);font-size:12px;color:var(--text-dim)">No specific timestamps found. Use Steam match analysis or ask the coach to identify exact moments.</div>'; return; }
+
+  const blobUrl = selectedFile ? URL.createObjectURL(selectedFile) : null;
+  section.innerHTML = `<div style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);letter-spacing:2px;margin-bottom:8px">${timestamps.length} KEY MOMENTS DETECTED</div>`;
+
+  timestamps.forEach((ts,i) => {
+    const card = document.createElement('div'); card.className = 'mistake-card';
+    card.innerHTML = `
+      <div class="mistake-header"><div class="mistake-time">${ts.label}</div><div class="mistake-label">${ts.context}</div></div>
+      <div class="mistake-body">
+        ${blobUrl ? `<div class="mistake-vid"><video id="mVid${i}" muted preload="metadata" src="${blobUrl}#t=${Math.max(0,ts.time-3)}"></video><div class="mistake-vid-ctrl"><button class="m-play" onclick="playClip(${i},${ts.time})">&#x25B6;</button><span class="m-range">${fmtTime(Math.max(0,ts.time-3))} \u2014 ${fmtTime(ts.time+7)}</span></div></div>` : ''}
+        <div class="mistake-desc">${ts.context}</div>
+      </div>`;
+    section.appendChild(card);
+  });
+}
+
+function playClip(i, t) { const v=document.getElementById(`mVid${i}`); if(!v)return; v.currentTime=Math.max(0,t-3); v.muted=false; v.play(); setTimeout(()=>v.pause(),10000); }
+function fmtTime(s) { return `${Math.floor(s/60)}:${Math.floor(s%60).toString().padStart(2,'0')}`; }
+
+// ═══ RESET ═══
+function resetAll() {
+  document.getElementById('resultsSection').classList.remove('active');
+  document.getElementById('procSection').classList.remove('active');
+  document.getElementById('analyze').style.display='';
+  selectedFile=null; uploadZone.classList.remove('has-file'); fileInput.value='';
+  extractedFrames=[]; analysisReport=''; chatHistory=[]; psychHistory=[];
+  document.getElementById('procFill').style.width='0%';
+  checkReady();
+  document.getElementById('analyze').scrollIntoView({behavior:'smooth'});
+}
+
+window.addEventListener('scroll', () => { const g=document.querySelector('.hero-grid'); if(g) g.style.transform=`translateY(${scrollY*.15}px)`; });
+</script>
+</body>
+</html>
